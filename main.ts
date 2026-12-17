@@ -1,7 +1,8 @@
 // Bulk IBAN checksum validator (ISO 13616 mod-97), one pass over the bytes.
 // Reads the single *.in file in /input, writes /output/<id>.out with one
-// "CC VALID" / "CC INVALID" line per input line. argv[2]/argv[3] may override
-// the input/output directories for local tests.
+// "CC VALID" / "CC INVALID" line per input line. argv[2]/argv[3], else
+// MAKEFUN_INPUT_DIR/MAKEFUN_OUTPUT_DIR (grade-local --driver process),
+// may override the input/output directories for local tests.
 //
 // No per-line strings, regex or BigInt. The first four characters are held
 // back and appended after the tail, which is exactly the IBAN rotation; the
@@ -14,8 +15,8 @@
 
 import { readFileSync as read, writeFileSync as write, readdirSync as ls, mkdirSync as mkdir } from 'node:fs';
 
-const inDir = process.argv[2] || '/input';
-const outDir = process.argv[3] || '/output';
+const inDir = process.argv[2] || process.env.MAKEFUN_INPUT_DIR || '/input';
+const outDir = process.argv[3] || process.env.MAKEFUN_OUTPUT_DIR || '/output';
 let name = '';
 for (const f of ls(inDir)) if (f.endsWith('.in')) name = f;
 let buf = read(inDir + '/' + name);
